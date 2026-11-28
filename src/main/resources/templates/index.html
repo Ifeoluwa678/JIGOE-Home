@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jigoe Homes - Find Available Accommodations</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">Jigoe Homes</a>
+    <div class="nav-links">
+        <a th:href="@{/login}" class="btn btn-outline">Agent / Landlord Login</a>
+        <a th:href="@{/register}" class="btn btn-primary" style="background:#f59e0b; color:#1e293b;">List Your House</a>
+    </div>
+</nav>
+
+<header class="hero">
+    <h1>Find Your Next Home on Jigoe Homes</h1>
+    <p>Browse verified accommodations directly from landlords and agents—no account needed.</p>
+</header>
+
+<main class="container">
+    <h2>Available Accommodations</h2>
+
+    <div th:if="${#lists.isEmpty(properties)}" class="alert alert-info" style="margin-top:1rem;">
+        No accommodations listed yet. Are you a landlord or agent? <a th:href="@{/register}">Post the first house!</a>
+    </div>
+
+    <div class="grid-3" th:if="${!#lists.isEmpty(properties)}">
+        <div class="property-card" th:each="prop : ${properties}">
+            <img th:if="${!#lists.isEmpty(prop.images)}" th:src="@{${prop.images.get(0).imageUrl}}" alt="House Photo">
+            <div class="card-body">
+                <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+                    <span class="badge" th:text="${prop.propertyType}">2-Bedroom Flat</span>
+                    <span class="badge badge-dark" th:text="${prop.lister.userType}">AGENT</span>
+                </div>
+                <h3 th:text="${prop.title}">House Title</h3>
+                <p class="muted" th:text="${prop.area + ', ' + prop.city}">Area, City</p>
+                <p class="price" th:text="'₦' + ${prop.rentFee} + ' / yr'">₦0 / yr</p>
+                <a th:href="@{/properties/{id}(id=${prop.id})}" class="btn btn-primary btn-full" style="margin-top:auto;">View Details & Map</a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

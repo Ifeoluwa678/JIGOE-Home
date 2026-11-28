@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${property.title} + ' - Jigoe Homes'">Property Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://unpkg.com" />
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">Jigoe Homes</a>
+    <div class="nav-links">
+        <a th:href="@{/}" class="btn btn-outline">&larr; Back to Listings</a>
+    </div>
+</nav>
+
+<main class="container details-layout">
+    <!-- Left Column: Photos, Details & Map -->
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+            <div>
+                <h2 th:text="${property.title}">House Title</h2>
+                <p class="muted" th:text="${property.area + ', ' + property.city + (property.landmark != null ? ' (Near ' + property.landmark + ')' : '')}">Location</p>
+            </div>
+            <span class="badge badge-success" th:text="${property.status}">AVAILABLE</span>
+        </div>
+
+        <div class="grid-2" style="margin:1.25rem 0;" th:if="${!#lists.isEmpty(property.images)}">
+            <img th:each="img : ${property.images}" th:src="@{${img.imageUrl}}"
+                 style="width:100%; height:240px; object-fit:cover; border-radius:8px;" alt="Property photo">
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;">
+        <h3>Property Details</h3>
+        <p style="margin:0.5rem 0;">
+            <strong>Type:</strong> <span th:text="${property.propertyType}">Flat</span> &bull;
+            <strong>Bedrooms:</strong> <span th:text="${property.bedrooms}">2</span> &bull;
+            <strong>Bathrooms:</strong> <span th:text="${property.bathrooms}">2</span>
+        </p>
+        <p th:text="${property.description}" style="white-space:pre-line; margin-top:0.75rem;">Description</p>
+
+        <div th:if="${property.latitude != null and property.longitude != null}" style="margin-top:1.5rem;">
+            <h3>Location on Map</h3>
+            <div id="property-map"></div>
+        </div>
+    </div>
+
+    <!-- Right Column: Rent Breakdown & Contact -->
+    <div class="card">
+        <h3 style="margin-bottom:0.75rem;">Cost Breakdown</h3>
+        <div class="fee-row">
+            <span>Annual Rent</span>
+            <strong th:text="'₦' + ${property.rentFee}">₦0</strong>
+        </div>
+        <div class="fee-row" th:if="${property.cautionFee != null}">
+            <span>Caution Fee</span>
+            <span th:text="'₦' + ${property.cautionFee}">₦0</span>
+        </div>
+        <div class="fee-row" th:if="${property.agentFee != null}">
+            <span>Agent / Legal Fee</span>
+            <span th:text="'₦' + ${property.agentFee}">₦0</span>
+        </div>
+        <div class="fee-row" th:if="${property.otherFee != null}">
+            <span>Other Fees</span>
+            <span th:text="'₦' + ${property.otherFee}">₦0</span>
+        </div>
+
+        <div style="margin:1.25rem 0;">
+            <p class="muted">Listed By</p>
+            <p style="font-weight:700; font-size:1.05rem;" th:text="${property.lister.firstName + ' ' + property.lister.secondName}">Name</p>
+            <span class="badge badge-dark" th:text="${property.lister.userType}">OWNER</span>
+        </div>
+
+        <a th:href="'https://wa.me' + ${property.lister.phoneNumber} + '?text=Hello%20' + ${property.lister.firstName} + ',%20I%20saw%20your%20listing%20for%20' + ${property.title} + '%20on%20Jigoe%20Homes.'"
+           target="_blank" class="btn btn-success btn-full" style="margin-bottom:0.65rem;">
+            Chat on WhatsApp
+        </a>
+        <a th:href="'tel:' + ${property.lister.phoneNumber}" class="btn btn-outline-dark btn-full">
+            Call <span th:text="${property.lister.phoneNumber}">Phone</span>
+        </a>
+    </div>
+</main>
+
+<script src="https://unpkg.com"></script>
+<script th:inline="javascript" th:if="${property.latitude != null and property.longitude != null}">
+    const lat = [[${property.latitude}]];
+    const lng = [[${property.longitude}]];
+    const title = [[${property.title}]];
+
+    const map = L.map('property-map').setView([lat, lng], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    L.marker([lat, lng]).addTo(map).bindPopup(title).openPopup();
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Jigoe Homes</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">Jigoe Homes</a>
+    <div class="nav-links">
+        <a th:href="@{/}" class="btn btn-outline">Public Site</a>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="btn btn-danger">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+        <h2>My Listed Properties</h2>
+        <a th:href="@{/dashboard/properties/new}" class="btn btn-primary">+ List New House</a>
+    </div>
+
+    <div th:if="${param.created}" class="alert alert-success">Property listed successfully!</div>
+
+    <div th:if="${#lists.isEmpty(properties)}" class="alert alert-info">
+        You haven't listed any properties yet. Click "+ List New House" to get started.
+    </div>
+
+    <div class="grid-3" th:if="${!#lists.isEmpty(properties)}">
+        <div class="property-card" th:each="prop : ${properties}">
+            <img th:if="${!#lists.isEmpty(prop.images)}" th:src="@{${prop.images.get(0).imageUrl}}" alt="House Image">
+            <div class="card-body">
+                <div style="margin-bottom:0.5rem;">
+                    <span class="badge badge-success" th:text="${prop.status}">AVAILABLE</span>
+                </div>
+                <h3 th:text="${prop.title}">Title</h3>
+                <p class="muted" th:text="${prop.area + ', ' + prop.city}">Area, City</p>
+                <p class="price" th:text="'₦' + ${prop.rentFee} + ' / year'">₦0</p>
+                <a th:href="@{/properties/{id}(id=${prop.id})}" class="btn btn-outline-dark btn-full" style="margin-top:auto;">View Listing</a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

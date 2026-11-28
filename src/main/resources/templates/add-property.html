@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>List a House - Jigoe Homes</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" href="https://unpkg.com" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 <nav class="navbar">
@@ -17,17 +17,17 @@
 
 <div class="form-container-wide">
     <div class="card">
-        <h2 style="margin-bottom:1.25rem;">List a New Accommodation</h2>
+        <h2 class="form-heading">List a New Accommodation</h2>
 
         <form th:action="@{/dashboard/properties}" th:object="${property}" method="post" enctype="multipart/form-data">
             <div class="form-group">
-                <label>Listing Title</label>
+                <label for="title">Listing Title</label>
                 <input type="text" th:field="*{title}" placeholder="e.g., Neat 2-Bedroom Flat in GRA" required>
             </div>
 
             <div class="grid-2">
                 <div class="form-group">
-                    <label>Property Type</label>
+                    <label for="propertyType">Property Type</label>
                     <select th:field="*{propertyType}" required>
                         <option value="Self-Contain">Self-Contain</option>
                         <option value="1-Bedroom Flat">1-Bedroom Flat</option>
@@ -39,11 +39,11 @@
                 </div>
                 <div class="grid-2">
                     <div class="form-group">
-                        <label>Bedrooms</label>
+                        <label for="bedrooms">Bedrooms</label>
                         <input type="number" th:field="*{bedrooms}" min="0" required>
                     </div>
                     <div class="form-group">
-                        <label>Bathrooms</label>
+                        <label for="bathrooms">Bathrooms</label>
                         <input type="number" th:field="*{bathrooms}" min="1" required>
                     </div>
                 </div>
@@ -51,39 +51,39 @@
 
             <div class="grid-2">
                 <div class="form-group">
-                    <label>Annual Rent (₦)</label>
+                    <label for="rentFee">Annual Rent (₦)</label>
                     <input type="number" th:field="*{rentFee}" required>
                 </div>
                 <div class="form-group">
-                    <label>Caution Fee (₦)</label>
+                    <label for="cautionFee">Caution Fee (₦)</label>
                     <input type="number" th:field="*{cautionFee}" value="0">
                 </div>
             </div>
 
             <div class="grid-2">
                 <div class="form-group">
-                    <label>Agent / Legal Fee (₦)</label>
+                    <label for="agentFee">Agent / Legal Fee (₦)</label>
                     <input type="number" th:field="*{agentFee}" value="0">
                 </div>
                 <div class="form-group">
-                    <label>Other Fees (₦)</label>
+                    <label for="otherFee">Other Fees (₦)</label>
                     <input type="number" th:field="*{otherFee}" value="0">
                 </div>
             </div>
 
             <div class="grid-2">
                 <div class="form-group">
-                    <label>City</label>
+                    <label for="city">City</label>
                     <input type="text" th:field="*{city}" value="Benin City" required>
                 </div>
                 <div class="form-group">
-                    <label>Area / Neighborhood</label>
+                    <label for="area">Area / Neighborhood</label>
                     <input type="text" th:field="*{area}" placeholder="e.g., Ugbowo, GRA, Sapele Rd" required>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Nearest Landmark</label>
+                <label for="landmark">Nearest Landmark</label>
                 <input type="text" th:field="*{landmark}" placeholder="e.g., Near Ekosodin Gate">
             </div>
 
@@ -96,13 +96,13 @@
             </div>
 
             <div class="form-group">
-                <label>Description & Amenities (Water, light, security, etc.)</label>
+                <label for="description">Description & Amenities (Water, light, security, etc.)</label>
                 <textarea th:field="*{description}" rows="4" required></textarea>
             </div>
 
             <div class="form-group">
-                <label>Upload House Photos (Select multiple)</label>
-                <input type="file" name="imageFiles" accept="image/*" multiple required>
+                <label for="imageFiles">Upload House Photos (Select multiple)</label>
+                <input type="file" id="imageFiles" name="imageFiles" accept="image/*" multiple required>
             </div>
 
             <button type="submit" class="btn btn-primary btn-full">Publish Listing</button>
@@ -110,7 +110,7 @@
     </div>
 </div>
 
-<script src="https://unpkg.com"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
     const map = L.map('map').setView([6.3350, 5.6037], 13);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -118,6 +118,16 @@
     }).addTo(map);
 
     let marker;
+
+    // Put the pin back if the form is shown again with saved coordinates
+    const savedLat = document.getElementById('latitude').value;
+    const savedLng = document.getElementById('longitude').value;
+    if (savedLat && savedLng) {
+        marker = L.marker([savedLat, savedLng]).addTo(map);
+        map.setView([savedLat, savedLng], 15);
+        document.getElementById('coords-text').innerText = `Pinned: ${savedLat}, ${savedLng}`;
+    }
+
     map.on('click', function(e) {
         const lat = e.latlng.lat.toFixed(6);
         const lng = e.latlng.lng.toFixed(6);

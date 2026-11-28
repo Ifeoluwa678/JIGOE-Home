@@ -16,47 +16,47 @@
 
 <div class="form-container">
     <div class="card">
-        <h2 style="text-align:center; margin-bottom:0.25rem;">Create Account</h2>
-        <p class="muted" style="text-align:center; margin-bottom:1.5rem;">Register as a House Owner or Real Estate Agent</p>
+        <h2 class="form-title">Create Account</h2>
+        <p class="muted form-intro">Register as a House Owner or Real Estate Agent</p>
 
         <form th:action="@{/register}" th:object="${user}" method="post">
             <div class="form-group">
-                <label>Username</label>
+                <label for="username">Username</label>
                 <input type="text" th:field="*{username}" required>
             </div>
             <div class="grid-2">
                 <div class="form-group">
-                    <label>First Name</label>
+                    <label for="firstName">First Name</label>
                     <input type="text" th:field="*{firstName}" required>
                 </div>
                 <div class="form-group">
-                    <label>Last Name</label>
+                    <label for="secondName">Last Name</label>
                     <input type="text" th:field="*{secondName}" required>
                 </div>
             </div>
             <div class="form-group">
-                <label>Email Address</label>
+                <label for="email">Email Address</label>
                 <input type="email" th:field="*{email}" required>
             </div>
             <div class="form-group">
-                <label>Phone / WhatsApp Number (e.g. 2348012345678)</label>
+                <label for="phoneNumber">Phone / WhatsApp Number (e.g. 2348012345678)</label>
                 <input type="text" th:field="*{phoneNumber}" placeholder="2348012345678" required>
             </div>
             <div class="form-group">
-                <label>I am a:</label>
+                <label for="userType">I am a:</label>
                 <select th:field="*{userType}" required>
                     <option value="OWNER">House Owner (Landlord)</option>
                     <option value="AGENT">Real Estate Agent</option>
                 </select>
             </div>
             <div class="form-group">
-                <label>Password</label>
+                <label for="password">Password</label>
                 <input type="password" th:field="*{password}" required>
             </div>
             <button type="submit" class="btn btn-primary btn-full">Create Account</button>
         </form>
 
-        <p class="muted" style="text-align:center; margin-top:1rem;">
+        <p class="muted form-footer">
             Already have an account? <a th:href="@{/login}">Login here</a>
         </p>
     </div>

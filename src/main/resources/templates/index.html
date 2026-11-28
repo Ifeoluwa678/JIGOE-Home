@@ -11,7 +11,7 @@
     <a class="navbar-brand" th:href="@{/}">Jigoe Homes</a>
     <div class="nav-links">
         <a th:href="@{/login}" class="btn btn-outline">Agent / Landlord Login</a>
-        <a th:href="@{/register}" class="btn btn-primary" style="background:#f59e0b; color:#1e293b;">List Your House</a>
+        <a th:href="@{/register}" class="btn btn-primary">List Your House</a>
     </div>
 </nav>
 
@@ -23,22 +23,23 @@
 <main class="container">
     <h2>Available Accommodations</h2>
 
-    <div th:if="${#lists.isEmpty(properties)}" class="alert alert-info" style="margin-top:1rem;">
+    <div th:if="${#lists.isEmpty(properties)}" class="alert alert-info">
         No accommodations listed yet. Are you a landlord or agent? <a th:href="@{/register}">Post the first house!</a>
     </div>
 
     <div class="grid-3" th:if="${!#lists.isEmpty(properties)}">
         <div class="property-card" th:each="prop : ${properties}">
-            <img th:if="${!#lists.isEmpty(prop.images)}" th:src="@{${prop.images.get(0).imageUrl}}" alt="House Photo">
+            <img th:if="${!#lists.isEmpty(prop.images)}" th:src="@{${prop.images.get(0).imageUrl}}" th:alt="${prop.title}" loading="lazy">
+            <div class="no-photo" th:if="${#lists.isEmpty(prop.images)}">No photo yet</div>
             <div class="card-body">
-                <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+                <div class="card-tags">
                     <span class="badge" th:text="${prop.propertyType}">2-Bedroom Flat</span>
                     <span class="badge badge-dark" th:text="${prop.lister.userType}">AGENT</span>
                 </div>
                 <h3 th:text="${prop.title}">House Title</h3>
                 <p class="muted" th:text="${prop.area + ', ' + prop.city}">Area, City</p>
-                <p class="price" th:text="'₦' + ${prop.rentFee} + ' / yr'">₦0 / yr</p>
-                <a th:href="@{/properties/{id}(id=${prop.id})}" class="btn btn-primary btn-full" style="margin-top:auto;">View Details & Map</a>
+                <p class="price" th:text="'₦' + ${#numbers.formatInteger(prop.rentFee, 1, 'COMMA')} + ' / year'">₦0 / year</p>
+                <a th:href="@{/properties/{id}(id=${prop.id})}" class="btn btn-primary btn-full">View details and map</a>
             </div>
         </div>
     </div>

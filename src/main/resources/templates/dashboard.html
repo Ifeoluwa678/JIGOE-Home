@@ -11,14 +11,14 @@
     <a class="navbar-brand" th:href="@{/}">Jigoe Homes</a>
     <div class="nav-links">
         <a th:href="@{/}" class="btn btn-outline">Public Site</a>
-        <form th:action="@{/logout}" method="post" style="margin:0;">
-            <button type="submit" class="btn btn-danger">Logout</button>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-outline">Log out</button>
         </form>
     </div>
 </nav>
 
 <main class="container">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+    <div class="page-header">
         <h2>My Listed Properties</h2>
         <a th:href="@{/dashboard/properties/new}" class="btn btn-primary">+ List New House</a>
     </div>
@@ -31,15 +31,16 @@
 
     <div class="grid-3" th:if="${!#lists.isEmpty(properties)}">
         <div class="property-card" th:each="prop : ${properties}">
-            <img th:if="${!#lists.isEmpty(prop.images)}" th:src="@{${prop.images.get(0).imageUrl}}" alt="House Image">
+            <img th:if="${!#lists.isEmpty(prop.images)}" th:src="@{${prop.images.get(0).imageUrl}}" th:alt="${prop.title}" loading="lazy">
+            <div class="no-photo" th:if="${#lists.isEmpty(prop.images)}">No photo yet</div>
             <div class="card-body">
-                <div style="margin-bottom:0.5rem;">
+                <div class="card-tags">
                     <span class="badge badge-success" th:text="${prop.status}">AVAILABLE</span>
                 </div>
                 <h3 th:text="${prop.title}">Title</h3>
                 <p class="muted" th:text="${prop.area + ', ' + prop.city}">Area, City</p>
-                <p class="price" th:text="'₦' + ${prop.rentFee} + ' / year'">₦0</p>
-                <a th:href="@{/properties/{id}(id=${prop.id})}" class="btn btn-outline-dark btn-full" style="margin-top:auto;">View Listing</a>
+                <p class="price" th:text="'₦' + ${#numbers.formatInteger(prop.rentFee, 1, 'COMMA')} + ' / year'">₦0</p>
+                <a th:href="@{/properties/{id}(id=${prop.id})}" class="btn btn-outline-dark btn-full">View Listing</a>
             </div>
         </div>
     </div>

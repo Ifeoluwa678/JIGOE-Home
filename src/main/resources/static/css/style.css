@@ -1,21 +1,23 @@
 /* ===== JIGOE HOMES - STANDALONE PURE CSS ===== */
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap');
 
 :root {
-    --primary: #0e5246;
-    --primary-dark: #08362e;
-    --accent: #ffb627;
-    --tint: #e3efe9;
-    --bg: #f3f6f4;
+    --primary: #0f2a22;
+    --primary-dark: #081a14;
+    --accent: #ffcf33;
+    --tint: #e2e8e2;
+    --bg: #eef1ed;
     --surface: #ffffff;
-    --text: #17231f;
-    --muted: #586862;
-    --border: #d8e2dd;
+    --text: #0f2a22;
+    --muted: #566860;
+    --border: #d6ddd6;
     --field-border: #b4c5be;
+    --on-primary: #fff;
+    --field-bg: #fff;
     --success: #157f3d;
     --danger: #bd2c2c;
 
-    --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-display: 'Bricolage Grotesque', var(--font-body);
 
     --radius-sm: 8px;
@@ -89,13 +91,13 @@ a:not([class]):hover {
     gap: 0.55rem;
 }
 
-/* Small doorway mark beside the name */
+/* Small sign mark beside the name */
 .navbar-brand::before {
     content: "";
     width: 0.85em;
-    height: 1.1em;
+    height: 0.85em;
     background: var(--accent);
-    border-radius: 999px 999px 2px 2px;
+    border-radius: 6px 6px 6px 0;
 }
 
 .nav-links {
@@ -119,43 +121,205 @@ a:not([class]):hover {
     padding: 0.45rem 1rem;
 }
 
-/* Hero Banner */
+/* Hero: the painted To Let signboard */
 .hero {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    background: var(--primary);
-    color: #fff;
-    padding: 4.5rem var(--gutter);
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 2.5rem;
+    align-items: center;
+    padding: 2.5rem var(--gutter) 0;
 }
 
-/* Row of arched doorways, shown on wider screens only */
-.hero::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    right: var(--gutter);
-    bottom: 0;
-    width: 330px;
-    height: 200px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='200'%3E%3Cpath fill='%23ffb627' d='M0 200V95a45 45 0 0 1 90 0V200Z'/%3E%3Cpath fill='%232c7866' d='M120 200V45a45 45 0 0 1 90 0V200Z'/%3E%3Cpath fill='%231b6455' d='M240 200V75a45 45 0 0 1 90 0V200Z'/%3E%3C/svg%3E") no-repeat;
+.board {
+    background: var(--accent);
+    color: #0f2a22;
+    border: 4px solid #0f2a22;
+    border-radius: 14px;
+    box-shadow: 8px 8px 0 #0f2a22;
+    padding: 1.5rem 2rem 1.75rem;
+    transform: rotate(-1.5deg);
 }
 
-.hero h1 {
-    font-size: clamp(2rem, 5vw, 3.4rem);
+.board h1 {
+    font-size: clamp(3rem, 9vw, 6rem);
     font-weight: 800;
-    max-width: 15em;
+    line-height: 0.95;
+    margin: 0.25rem 0 0.75rem;
+}
+
+.board p {
+    font-weight: 600;
+}
+
+.pitch h2 {
+    font-size: clamp(1.6rem, 3.4vw, 2.4rem);
     margin-bottom: 0.75rem;
 }
 
-.hero p {
-    font-size: 1.15rem;
-    color: #d5e8e1;
-    max-width: 34em;
+.pitch p {
+    color: var(--muted);
+    max-width: 40ch;
 }
 
-.hero .btn {
+/* Saved button, filters and toolbar */
+[hidden] {
+    display: none !important;
+}
+
+.saved-toggle {
+    background: none;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font: 600 0.95rem var(--font-body);
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+}
+
+.saved-toggle[aria-pressed="true"] {
+    border-color: var(--accent);
+}
+
+.saved-toggle b {
+    display: inline-block;
+    min-width: 1.5em;
+    background: var(--accent);
+    color: #0f2a22;
+    border-radius: 999px;
+    text-align: center;
+}
+
+.finder {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.4fr;
+    gap: 1rem;
+    align-items: end;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.15rem;
+    margin: 1rem 0;
+}
+
+input[type="range"] {
+    padding: 0.7rem 0;
+    border: 0;
+    background: transparent;
+    accent-color: var(--primary);
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.chips, .toolbar-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.toolbar-end select {
+    width: auto;
+}
+
+.chip {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--field-border);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    font: 600 0.88rem var(--font-body);
+    cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+}
+
+.photo {
+    position: relative;
+}
+
+.heart {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    cursor: pointer;
+}
+
+.heart svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2;
+}
+
+.heart[aria-pressed="true"] svg {
+    fill: #e0453a;
+    stroke: #e0453a;
+}
+
+.card-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.5rem;
+    align-self: stretch;
+    margin-top: auto;
+    padding-top: 0.75rem;
+}
+
+.empty {
+    text-align: center;
+    padding: 3rem 1.25rem;
     margin-top: 1.5rem;
+    background: var(--surface);
+    border: 1px dashed var(--field-border);
+    border-radius: var(--radius);
+}
+
+.empty p {
+    margin-bottom: 1rem;
+}
+
+dialog {
+    margin: auto;
+    width: min(440px, 92vw);
+    background: var(--surface);
+    color: var(--text);
+    border: 0;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+}
+
+dialog::backdrop {
+    background: rgba(5, 15, 10, 0.65);
+}
+
+dialog form {
+    margin-top: 1rem;
+}
+
+.dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
 }
 
 /* Containers & Grids */
@@ -230,7 +394,7 @@ a:not([class]):hover {
 .property-card:hover,
 .property-card:focus-within {
     border-color: var(--primary);
-    box-shadow: 0 14px 30px rgba(8, 54, 46, 0.14);
+    box-shadow: 0 14px 30px rgba(8, 26, 20, 0.14);
 }
 
 .property-card img {
@@ -286,7 +450,7 @@ a:not([class]):hover {
     font-size: 0.8rem;
     font-weight: 600;
     background: var(--tint);
-    color: var(--primary-dark);
+    color: var(--text);
 }
 
 .badge-success {
@@ -296,7 +460,7 @@ a:not([class]):hover {
 
 .badge-dark {
     background: var(--text);
-    color: #fff;
+    color: var(--surface);
 }
 
 /* Buttons */
@@ -316,11 +480,11 @@ a:not([class]):hover {
 
 .btn-primary {
     background-color: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .btn-primary:hover {
-    background-color: var(--primary-dark);
+    filter: brightness(1.15);
 }
 
 /* Keeps primary buttons visible on dark backgrounds */
@@ -349,7 +513,7 @@ a:not([class]):hover {
 
 .btn-outline-dark:hover {
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .btn-success {
@@ -397,7 +561,7 @@ input, select, textarea {
     font-size: 1rem; /* 16px stops iPhones zooming in on focus */
     font-family: inherit;
     color: var(--text);
-    background-color: #fff;
+    background-color: var(--field-bg);
 }
 
 input[type="checkbox"],
@@ -422,7 +586,7 @@ textarea {
 input:focus, select:focus, textarea:focus {
     outline: 3px solid transparent;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(14, 82, 70, 0.22);
+    box-shadow: 0 0 0 3px rgba(15, 42, 34, 0.22);
 }
 
 /* Alerts & Lists */
@@ -599,13 +763,27 @@ input:focus, select:focus, textarea:focus {
     margin-bottom: 0.65rem;
 }
 
-/* Responsive */
-@media (max-width: 900px) {
-    .hero::after {
-        display: none;
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --primary: #ffcf33;
+        --on-primary: #0f2a22;
+        --tint: #1c2e25;
+        --bg: #0b1511;
+        --surface: #13221b;
+        --field-bg: #0b1511;
+        --text: #eaf1ec;
+        --muted: #98aa9f;
+        --border: #27382f;
+        --field-border: #3d5448;
+    }
+    input:focus, select:focus, textarea:focus {
+        box-shadow: 0 0 0 3px rgba(255, 207, 51, 0.3);
     }
 }
 
+/* Responsive */
 @media (max-width: 768px) {
     .details-layout, .grid-2 {
         grid-template-columns: minmax(0, 1fr);
@@ -617,8 +795,24 @@ input:focus, select:focus, textarea:focus {
         justify-content: center;
     }
     .hero {
-        padding-top: 3rem;
-        padding-bottom: 3rem;
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: 1.25rem;
+        gap: 0;
+    }
+    .pitch {
+        display: none;
+    }
+    .board {
+        transform: none;
+        box-shadow: 5px 5px 0 #0f2a22;
+        padding: 1rem 1.25rem;
+    }
+    .finder {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .finder > :first-child,
+    .finder > :last-child {
+        grid-column: 1 / -1;
     }
     .card {
         padding: 1.25rem;

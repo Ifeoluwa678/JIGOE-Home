@@ -1,23 +1,32 @@
 <!DOCTYPE html>
-<html xmlns:th="http://thymeleaf.org">
+<html lang="en" xmlns:th="http://thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jigoe Homes - Find Available Accommodations</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/listings.js}" defer></script>
 </head>
 <body>
 <nav class="navbar">
     <a class="navbar-brand" th:href="@{/}">Jigoe Homes</a>
     <div class="nav-links">
+        <button type="button" class="saved-toggle" id="saved-toggle" aria-pressed="false">Saved <b id="saved-count">0</b></button>
         <a th:href="@{/login}" class="btn btn-outline">Agent / Landlord Login</a>
         <a th:href="@{/register}" class="btn btn-primary">List Your House</a>
     </div>
 </nav>
 
 <header class="hero">
-    <h1>Find Your Next Home on Jigoe Homes</h1>
-    <p>Browse verified accommodations directly from landlords and agents—no account needed.</p>
+    <div class="board">
+        <p class="board-kicker">Houses and flats available</p>
+        <h1>TO LET</h1>
+        <p>Rooms and homes listed by landlords and agents.</p>
+    </div>
+    <div class="pitch">
+        <h2>See it, price it, book an inspection.</h2>
+        <p>Compare rent and listed fees before you visit. No account needed.</p>
+    </div>
 </header>
 
 <main class="container">
@@ -27,22 +36,107 @@
         No accommodations listed yet. Are you a landlord or agent? <a th:href="@{/register}">Post the first house!</a>
     </div>
 
-    <div class="grid-3" th:if="${!#lists.isEmpty(properties)}">
-        <div class="property-card" th:each="prop : ${properties}">
-            <img th:if="${!#lists.isEmpty(prop.images)}" th:src="@{${prop.images.get(0).imageUrl}}" th:alt="${prop.title}" loading="lazy">
-            <div class="no-photo" th:if="${#lists.isEmpty(prop.images)}">No photo yet</div>
-            <div class="card-body">
-                <div class="card-tags">
-                    <span class="badge" th:text="${prop.propertyType}">2-Bedroom Flat</span>
-                    <span class="badge badge-dark" th:text="${prop.lister.userType}">AGENT</span>
-                </div>
-                <h3 th:text="${prop.title}">House Title</h3>
-                <p class="muted" th:text="${prop.area + ', ' + prop.city}">Area, City</p>
-                <p class="price" th:text="'₦' + ${#numbers.formatInteger(prop.rentFee, 1, 'COMMA')} + ' / year'">₦0 / year</p>
-                <a th:href="@{/properties/{id}(id=${prop.id})}" class="btn btn-primary btn-full">View details and map</a>
+    <th:block th:if="${!#lists.isEmpty(properties)}">
+        <section class="finder" aria-label="Search filters">
+            <div>
+                <label for="q">Area or landmark</label>
+                <input type="search" id="q" placeholder="e.g. Ugbowo, GRA">
+            </div>
+            <div>
+                <label for="city">City</label>
+                <select id="city"><option value="">All cities</option></select>
+            </div>
+            <div>
+                <label for="beds">Bedrooms</label>
+                <select id="beds">
+                    <option value="0">Any</option>
+                    <option value="1">1+</option>
+                    <option value="2">2+</option>
+                    <option value="3">3+</option>
+                </select>
+            </div>
+            <div>
+                <label for="max">Max yearly rent: <output id="max-value">Any</output></label>
+                <input type="range" id="max" min="0" step="10000">
+            </div>
+        </section>
+
+        <div class="toolbar">
+            <div class="chips" id="types" role="group" aria-label="Property type">
+                <button type="button" class="chip" data-type="" aria-pressed="true">All</button>
+            </div>
+            <div class="toolbar-end">
+                <span class="muted" id="result-count" aria-live="polite"></span>
+                <select id="sort" aria-label="Sort listings">
+                    <option value="new">Newest</option>
+                    <option value="low">Rent: low to high</option>
+                    <option value="high">Rent: high to low</option>
+                </select>
             </div>
         </div>
-    </div>
+
+        <div class="grid-3" id="listings">
+            <article class="property-card" th:each="prop : ${properties}"
+                     th:data-id="${prop.id}" th:data-title="${prop.title}" th:data-type="${prop.propertyType}"
+                     th:data-city="${prop.city}" th:data-area="${prop.area}" th:data-landmark="${prop.landmark}"
+                     th:data-beds="${prop.bedrooms}" th:data-rent="${prop.rentFee}" th:data-caution="${prop.cautionFee}"
+                     th:data-agent="${prop.agentFee}" th:data-other="${prop.otherFee}"
+                     th:data-phone="${prop.lister.phoneNumber}" th:data-lister="${prop.lister.firstName}">
+                <div class="photo">
+                    <img th:if="${!#lists.isEmpty(prop.images)}" th:src="@{${prop.images.get(0).imageUrl}}" th:alt="${prop.title}" loading="lazy">
+                    <div class="no-photo" th:if="${#lists.isEmpty(prop.images)}">No photo yet</div>
+                    <button type="button" class="heart" aria-pressed="false" th:aria-label="'Save ' + ${prop.title}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8 3.2 4.5 6.6 4.5c2 0 3.5 1 5.4 3 1.9-2 3.4-3 5.4-3 3.4 0 5.6 3.5 4.1 7.3C19.5 16.4 12 21 12 21z"/></svg>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="card-tags">
+                        <span class="badge" th:text="${prop.propertyType}">2-Bedroom Flat</span>
+                        <span class="badge badge-dark" th:text="${prop.lister.userType}">AGENT</span>
+                    </div>
+                    <h3 th:text="${prop.title}">House Title</h3>
+                    <p class="muted" th:text="${prop.area + ', ' + prop.city}">Area, City</p>
+                    <p class="price" th:text="'₦' + ${#numbers.formatInteger(prop.rentFee, 1, 'COMMA')} + ' / year'">₦0 / year</p>
+                    <p class="muted">Rent plus listed fees: <strong class="move-in"></strong></p>
+                    <div class="card-actions">
+                        <a th:href="@{/properties/{id}(id=${prop.id})}" class="btn btn-outline-dark">View details</a>
+                        <button type="button" class="btn btn-primary book">Book inspection</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <div class="empty" id="no-results" hidden>
+            <p id="no-results-text">No homes match these filters.</p>
+            <button type="button" class="btn btn-primary" id="reset">Show all homes</button>
+        </div>
+    </th:block>
 </main>
+
+<dialog id="booking">
+    <h3>Book an inspection</h3>
+    <p class="muted" id="booking-home"></p>
+    <form id="booking-form">
+        <div class="form-group">
+            <label for="visitor">Full name</label>
+            <input id="visitor" name="visitor" autocomplete="name" required>
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="date">Preferred date</label>
+                <input type="date" id="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label for="time">Preferred time</label>
+                <input type="time" id="time" name="time" min="08:00" max="18:00" required>
+            </div>
+        </div>
+        <p class="muted">Visits are from 8am to 6pm. WhatsApp will open with your request; press send there.</p>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline-dark" id="cancel">Cancel</button>
+            <button type="submit" class="btn btn-success">Continue to WhatsApp</button>
+        </div>
+    </form>
+</dialog>
 </body>
 </html>
